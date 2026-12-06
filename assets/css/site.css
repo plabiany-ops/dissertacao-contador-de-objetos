@@ -304,8 +304,9 @@ math[display="block"] {
   align-items: center;
   min-height: 520px;
   background:
-    linear-gradient(90deg, rgba(14,23,31,.94) 0%, rgba(14,23,31,.78) 52%, rgba(14,23,31,.30) 100%),
-    url('../figuras/escadadepeixes.jpg') center / cover no-repeat;
+    linear-gradient(90deg, rgba(14,23,31,.96) 0%, rgba(14,23,31,.86) 45%, rgba(14,23,31,.35) 100%),
+    url('../figuras/model.png') right center / contain no-repeat,
+    #0e171f;
   color: #fff;
   box-shadow: 0 2px 6px rgba(0,0,0,.2), 0 16px 44px rgba(0,0,0,.22);
   border-radius: 2px;

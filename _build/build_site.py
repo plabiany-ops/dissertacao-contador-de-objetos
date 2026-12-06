@@ -561,6 +561,17 @@ def render_page(rel, title, content_html, current_chapter=None, layout='sheet'):
 </article>'''
     else:
         body = f'<div class="landing">{content_html}</div>'
+    extra_head = ''
+    extra_script = ''
+    if layout == 'landing':
+        extra_head = f'''
+<meta property="og:title" content="Contador de objetos em vídeos usando redes neurais convolucionais — Dissertação de Plabiany R. Acosta">
+<meta property="og:description" content="Como contar centenas de alevinos num vídeo sem contar um por um: mapas de densidade, vetores de deslocamento e F-measure de 98%. Leia a dissertação ou baixe o PDF (52 páginas).">
+<meta property="og:type" content="article">
+<meta property="og:image" content="assets/img-landing/densidade-peixes.jpg">
+<link rel="stylesheet" href="{prefix}assets/css/landing.css">'''
+        extra_script = f'''
+<script src="{prefix}assets/js/landing.js"></script>'''
     return f'''<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -568,14 +579,14 @@ def render_page(rel, title, content_html, current_chapter=None, layout='sheet'):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="Dissertação de mestrado de Plabiany Rodrigo Acosta: contador de objetos em vídeos usando redes neurais convolucionais.">
-<link rel="stylesheet" href="{prefix}assets/css/site.css">
+<link rel="stylesheet" href="{prefix}assets/css/site.css">{extra_head}
 </head>
 <body>
 {sidebar_html(rel, current_chapter)}
 <main class="page">
 {body}
 </main>
-<script src="{prefix}assets/js/site.js"></script>
+<script src="{prefix}assets/js/site.js"></script>{extra_script}
 </body>
 </html>
 '''
@@ -592,16 +603,165 @@ def index_content():
                 sub.append(f'<li><a href="capitulos/{ch["slug"]}.html#{hid}">{numtxt}{html.escape(text)}</a></li>')
         subhtml = f'<ul>{"".join(sub)}</ul>' if sub else ''
         toc_items.append(f'<li><a href="capitulos/{ch["slug"]}.html"><span class="sum-num">{ch["num"]}.</span> {html.escape(ch["title"])}</a>{subhtml}</li>')
-    return f'''<section class="hero">
-  <div class="hero-content">
-    <p class="kicker">Dissertação de Mestrado · FACOM/UFMS</p>
-    <h1>Contador de objetos em vídeos usando redes neurais convolucionais</h1>
-    <p class="hero-author">Plabiany Rodrigo Acosta</p>
-    <p class="hero-meta">Orientador: Prof. Dr. Wesley Nunes Gonçalves<br>Universidade Federal de Mato Grosso do Sul · Campo Grande · 2021</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="capitulos/01-introducao.html">Ler a dissertação</a>
-      <a class="btn btn-ghost" href="assets/dissertacao.pdf">Baixar PDF</a>
+    return f'''<section class="d-hero" id="inicio">
+  <div>
+    <p class="d-selo">Dissertação de Mestrado · FACOM/UFMS · 2021</p>
+    <h1>Contador de objetos em <em>vídeos</em> usando redes neurais convolucionais</h1>
+    <p class="d-lead">Como contar centenas de peixinhos num vídeo sem contar um por um?
+      A resposta do trabalho: transformar cada peixe num ponto, aprender um mapa de densidade
+      e deixar o movimento entre quadros revelar onde cada objeto está.</p>
+    <p class="d-autor">Plabiany Rodrigo Acosta</p>
+    <p class="d-meta">Orientador: Prof. Dr. Wesley Nunes Gonçalves<br>Universidade Federal de Mato Grosso do Sul · Campo Grande · 2021</p>
+    <div class="d-acoes">
+      <a class="d-botao principal" href="capitulos/01-introducao.html">Ler a dissertação</a>
+      <a class="d-botao secundario" href="assets/dissertacao.pdf">Baixar o PDF (52 páginas)</a>
     </div>
+    <ul class="d-numeros" aria-label="Principais números do trabalho">
+      <li><strong>98,1%</strong><span>F-measure com σ = 1,1</span></li>
+      <li><strong>0,11</strong><span>erro médio de peixes por quadro</span></li>
+      <li><strong>5.040</strong><span>quadros na base FISHCV155V</span></li>
+    </ul>
+  </div>
+  <figure class="d-fig">
+    <img src="assets/img-landing/densidade-peixes.jpg" alt="Ilustração do mapa de densidade: três picos coloridos (azul, verde e vermelho) ligados por setas aos três alevinos fotografados na imagem abaixo">
+    <figcaption><strong>Cada pico é um peixe.</strong> As setas ligam os alevinos da foto aos picos do mapa de densidade (Figura 4.3).</figcaption>
+  </figure>
+</section>
+
+<section class="d-section" id="problema">
+  <p class="d-olho">1 · O problema</p>
+  <h2>Contar peixes pequenos, rápidos e aos montes</h2>
+  <div class="d-split">
+    <div>
+      <p class="d-intro">A contagem foi testada na base <strong>FISHCV155V</strong>, desenvolvida pelo grupo
+        INOVISÃO (UCDB) em parceria com o IFMS e a empresa Projeto Pacu. São vídeos de alevinos —
+        peixes recém-nascidos, minúsculos e em movimento constante — nos quais contar objeto por
+        objeto, quadro por quadro, não é viável.</p>
+      <p class="d-intro">A base reúne <strong>15 vídeos e 5.040 quadros</strong>: 2.730 de treino,
+        1.230 de validação e 1.080 de teste. O desafio é duplo: <strong>contar</strong> quantos são
+        e <strong>localizar</strong> cada um, mesmo quando há muitos peixes no mesmo quadro.</p>
+    </div>
+    <figure>
+      <img src="assets/img-landing/estrutura-captura.jpg" alt="Desenho em 3D da estrutura de captura: equipamento com câmera sobre uma calha por onde os peixes passam">
+      <figcaption>Estrutura usada para capturar os vídeos dos experimentos.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="d-section" id="como-funciona">
+  <p class="d-olho">2 · Como funciona</p>
+  <h2>Um ponto por peixe, um mapa de calor, um vetor de movimento</h2>
+  <div class="d-grid3">
+    <article class="d-card">
+      <span class="d-card-num">1</span>
+      <h3>Cada objeto vira um ponto</h3>
+      <p>Em vez de desenhar o contorno de cada peixe, marca-se apenas um ponto por objeto. Sobre
+         cada ponto aplica-se um núcleo gaussiano — nasce o <strong>mapa de densidade</strong> esperado.</p>
+    </article>
+    <article class="d-card">
+      <span class="d-card-num">2</span>
+      <h3>A rede aprende o mapa</h3>
+      <p>Uma CNN extrai as características dos quadros nos instantes <em>t</em> e <em>t−1</em> e aprende a
+         estimar o mapa de densidade: onde há um pico, há um peixe.</p>
+    </article>
+    <article class="d-card">
+      <span class="d-card-num">3</span>
+      <h3>O movimento refina</h3>
+      <p>Os <strong>vetores de deslocamento temporal</strong> — para onde cada peixe foi de um quadro
+         ao outro — refinam o mapa em estágios sucessivos até a contagem final.</p>
+    </article>
+  </div>
+
+  <h3 style="margin-top:2.2rem">Arraste e compare: localizações × vetores estimados</h3>
+  <div class="d-slider" id="slider-dissertacao">
+    <img src="assets/img-landing/vetores.jpg" alt="Quadro de vídeo com os vetores de deslocamento estimados para cada pixel dos peixes">
+    <div class="d-slider-topo" aria-hidden="true">
+      <img src="assets/img-landing/trajetorias.jpg" alt="">
+    </div>
+    <span class="d-rotulo d-rotulo-esq">Localizações nos vetores</span>
+    <span class="d-rotulo d-rotulo-dir">Vetores por pixel</span>
+    <div class="d-handle" aria-hidden="true"><span>⇔</span></div>
+    <input type="range" min="0" max="100" value="50" step="1" aria-label="Arraste para comparar as localizações nos vetores com os vetores estimados por pixel">
+  </div>
+  <p class="d-slider-legenda">Duas visualizações do mesmo quadro 89 (Figuras 3.6 e 3.7 do capítulo 3),
+    como aparecem na dissertação.</p>
+
+  <figure class="d-diagrama">
+    <img src="assets/img-landing/modelo-rede.jpg" alt="Diagrama completo do método: quadros t e t−1 com vetores entram na VGG-19, que gera o mapa de características, os mapas de densidade e os vetores de deslocamento em estágios">
+    <figcaption><strong>Arquitetura do método (figura do Cap. 3):</strong> entrada com os dois quadros e os
+      vetores → extração de características (VGG-19) → estágios de refinamento que produzem o mapa de
+      densidade e os vetores de deslocamento.</figcaption>
+  </figure>
+
+  <details class="tecnico-det">
+    <summary>Para quem quer ir além: o mapa de confiança e os picos</summary>
+    <p>Localizar cada peixe é procurar os <strong>picos de máxima confiança</strong> no mapa estimado:
+      na ilustração do capítulo 3 (δ = 10, τ = 0,2), os pontos vermelhos no topo de cada morro são
+      exatamente as posições detectadas. É o mesmo princípio da foto do topo desta página —
+      cada pico equivale a um alevino presente no quadro.</p>
+    <p><img src="assets/img-landing/localizar-picos.jpg" alt="Gráfico tridimensional do mapa de confiança com três morros coloridos e pontos vermelhos nos picos, indicando a distância mínima δ e o limiar τ" style="border-radius:12px;margin-top:1rem"></p>
+  </details>
+</section>
+
+<section class="d-section" id="resultado">
+  <p class="d-olho">3 · O resultado</p>
+  <h2>Erra, em média, pouco mais de um décimo de peixe por quadro</h2>
+  <p class="d-intro">Nos experimentos (treinos de 100 épocas), o melhor equilíbrio foi obtido com
+    <strong>σ = 1,1</strong> (raio do núcleo gaussiano) e <strong>E = 4 estágios</strong> de refinamento:
+    MAE de <strong>0,116</strong> — o método erra em média apenas 0,11 peixes por quadro — e F-measure
+    de <strong>98,1%</strong>, considerando todos os quadros de teste.</p>
+  <div class="d-barras" id="barras-resultado">
+    <div class="d-barra-linha">
+      <div class="d-barra-rotulo"><span>F-measure · σ = 0,7</span><strong><span class="contador" data-contador="93.3" data-decimais="1">0</span>%</strong></div>
+      <div class="d-trilha"><div class="d-preenchida" data-largura="93.3"></div></div>
+    </div>
+    <div class="d-barra-linha">
+      <div class="d-barra-rotulo"><span>F-measure · σ = 0,9</span><strong><span class="contador" data-contador="97.5" data-decimais="1">0</span>%</strong></div>
+      <div class="d-trilha"><div class="d-preenchida" data-largura="97.5"></div></div>
+    </div>
+    <div class="d-barra-linha">
+      <div class="d-barra-rotulo"><span>F-measure · σ = 1,1 (melhor MAE)</span><strong><span class="contador" data-contador="98.1" data-decimais="1">0</span>%</strong></div>
+      <div class="d-trilha"><div class="d-preenchida destaque" data-largura="98.1"></div></div>
+    </div>
+    <div class="d-barra-linha">
+      <div class="d-barra-rotulo"><span>F-measure · σ = 1,3</span><strong><span class="contador" data-contador="98.2" data-decimais="1">0</span>%</strong></div>
+      <div class="d-trilha"><div class="d-preenchida" data-largura="98.2"></div></div>
+    </div>
+    <p class="d-resultado-nota">Valores da Tabela 4.2 (todos os quadros de teste). Aumentar os estágios de
+      refinamento de 1 para 4 reduziu o MAE de 0,227 para 0,116. A tabela completa, por quantidade de
+      peixes no quadro, está no Capítulo 4:
+      <a href="capitulos/04-experimentos-e-resultados.html#sec:resultados">ler os resultados</a>.</p>
+  </div>
+</section>
+
+<section class="d-section" id="capitulos">
+  <p class="d-olho">4 · Leia a dissertação</p>
+  <h2>Capítulos</h2>
+  <div class="d-chapters">
+    <a class="d-chapter" href="preliminares.html"><span class="d-num">·</span><h3>Preliminares</h3><p>Folha de rosto, resumos e textos iniciais do trabalho.</p></a>
+    <a class="d-chapter" href="capitulos/01-introducao.html"><span class="d-num">1</span><h3>Introdução</h3><p>Motivação, lacuna, aplicação em contagem de peixes e objetivos.</p></a>
+    <a class="d-chapter" href="capitulos/02-revisao-bibliografica.html"><span class="d-num">2</span><h3>Revisão Bibliográfica</h3><p>O panorama da contagem de peixes e das técnicas relacionadas.</p></a>
+    <a class="d-chapter" href="capitulos/03-metodo-proposto.html"><span class="d-num">3</span><h3>Método Proposto</h3><p>Pré-processamento, mapa de características, densidade, vetores e localização.</p></a>
+    <a class="d-chapter" href="capitulos/04-experimentos-e-resultados.html"><span class="d-num">4</span><h3>Experimentos e Resultados</h3><p>A base FISHCV155V e as tabelas de σ, estágios e vetores.</p></a>
+    <a class="d-chapter" href="capitulos/05-conclusoes.html"><span class="d-num">5</span><h3>Conclusões</h3><p>Resumo dos objetivos, principais resultados, limitações e trabalhos futuros.</p></a>
+  </div>
+  <p class="d-resultado-nota" style="margin-top:1.2rem">Também disponíveis:
+    <a href="figuras.html">galeria de figuras</a> ·
+    <a href="capitulos/referencias.html">referências</a> ·
+    <a href="assets/dissertacao.pdf">PDF completo (52 páginas)</a>.</p>
+
+  <div class="d-citacao-box">
+    <div class="d-citacao-head">
+      <h3>Como citar</h3>
+      <button type="button" id="btn-copiar-citacao">Copiar citação (BibTeX)</button>
+    </div>
+    <pre id="citacao-dissertacao">@mastersthesis{{acosta2021,
+  author = {{Plabiany Rodrigo Acosta}},
+  title  = {{Contador de objetos em vídeos usando redes neurais convolucionais}},
+  school = {{Faculdade de Computação, Universidade Federal de Mato Grosso do Sul}},
+  address = {{Campo Grande}},
+  year   = {{2021}}
+}}</pre>
   </div>
 </section>
 <div class="resumo-grid">
